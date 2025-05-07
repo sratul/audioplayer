@@ -30,7 +30,9 @@ class _HomePageState extends State<HomePage> {
         print("A stream error occured: $e");
       },
     );
-    try {} catch (e) {
+    try {
+      _player.setAudioSource(AudioSource.uri(uri));
+    } catch (e) {
       print("Error loading the audio source: $e");
     }
   }
