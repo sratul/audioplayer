@@ -2,6 +2,8 @@ import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+enum AudioSourceOption { Network, Asset }
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -16,9 +18,10 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     WidgetsFlutterBinding.ensureInitialized();
-    _setupAudioPlayer();
+    _setupAudioPlayer(AudioSourceOption.Asset);
   }
 
+  // BUild function has all the UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,8 +34,9 @@ class _HomePageState extends State<HomePage> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.max,
             children: [
+              _sourceSelect(),
               _progressBar(),
-              Row(children: [_playbackControlButton()]),
+              Row(children: [_controlButtons(), _playbackControlButton()]),
             ],
           ),
         ),
@@ -40,7 +44,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Future<void> _setupAudioPlayer() async {
+  Future<void> _setupAudioPlayer(AudioSourceOption option) async {
     _player.playbackEventStream.listen(
       (event) {},
       onError: (Object e, StackTrace stacktrace) {
@@ -48,13 +52,17 @@ class _HomePageState extends State<HomePage> {
       },
     );
     try {
-      _player.setAudioSource(
-        AudioSource.uri(
-          Uri.parse(
-            "https://orangefreesounds.com/wp-content/uploads/2025/04/Marimba-solo-melody.mp3",
+      if (option == AudioSourceOption.Network) {
+        await _player.setAudioSource(
+          AudioSource.uri(
+            Uri.parse(
+              "https://orangefreesounds.com/wp-content/uploads/2025/04/Marimba-solo-melody.mp3",
+            ),
           ),
-        ),
-      );
+        );
+      } else if (option == AudioSourceOption.Asset) {
+        await _player.setAudioSource(AudioSource.asset("audio/Ultrasound.mp3"));
+      }
     } catch (e) {
       print("Error loading the audio source: $e");
     }
@@ -110,6 +118,70 @@ class _HomePageState extends State<HomePage> {
           );
         }
       },
+    );
+  }
+
+  Widget _controlButtons() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StreamBuilder(
+          stream: _player.speedStream,
+          builder: (context, snapshot) {
+            return Row(
+              children: [
+                const Icon(Icons.speed),
+                Slider(
+                  min: 1,
+                  max: 3,
+                  value: snapshot.data ?? 1,
+                  divisions: 3,
+                  onChanged: (value) async {
+                    await _player.setSpeed(value);
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+        StreamBuilder(
+          stream: _player.volumeStream,
+          builder: (context, snapshot) {
+            return Row(
+              children: [
+                const Icon(Icons.volume_up),
+                Slider(
+                  min: 1,
+                  max: 3,
+                  value: snapshot.data ?? 1,
+                  divisions: 4,
+                  onChanged: (value) async {
+                    await _player.setVolume(value);
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _sourceSelect() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        MaterialButton(
+          color: Colors.purple,
+          child: Text("Network"),
+          onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
+        ),
+        MaterialButton(
+          color: Colors.purple,
+          child: Text("Asset"),
+          onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
+        ),
+      ],
     );
   }
 }
