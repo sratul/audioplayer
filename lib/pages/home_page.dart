@@ -61,7 +61,9 @@ class _HomePageState extends State<HomePage> {
           ),
         );
       } else if (option == AudioSourceOption.Asset) {
-        await _player.setAudioSource(AudioSource.asset("audio/Ultrasound.mp3"));
+        await _player.setAudioSource(
+          AudioSource.asset("assets/audio/Ultrasound.mp3"),
+        );
       }
     } catch (e) {
       print("Error loading the audio source: $e");
@@ -151,7 +153,7 @@ class _HomePageState extends State<HomePage> {
               children: [
                 const Icon(Icons.volume_up),
                 Slider(
-                  min: 1,
+                  min: 0,
                   max: 3,
                   value: snapshot.data ?? 1,
                   divisions: 4,
