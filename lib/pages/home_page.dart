@@ -2,6 +2,13 @@ import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+const imageLocation = "assets/images/108C908F-EB67-431D-A26E-BABE0D0C47AA.jpeg";
+const audioLocation = "assets/audio/Ultrasound.mp3";
+const audioLink =
+    "https://orangefreesounds.com/wp-content/uploads/2025/04/8-bit-chiptune-music.mp3";
+
+//  "https://orangefreesounds.com/wp-content/uploads/2025/04/Marimba-solo-melody.mp3"
+
 enum AudioSourceOption { Network, Asset }
 
 class HomePage extends StatefulWidget {
@@ -18,7 +25,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     WidgetsFlutterBinding.ensureInitialized();
-    _setupAudioPlayer(AudioSourceOption.Asset);
+    _setupAudioPlayer(AudioSourceOption.Network);
   }
 
   // BUild function has all the UI
@@ -26,20 +33,27 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Audio Player")),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 25.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              _sourceSelect(),
-              _progressBar(),
-              Row(children: [_controlButtons(), _playbackControlButton()]),
-            ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(imageLocation, fit: BoxFit.cover),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  _sourceSelect(),
+                  _progressBar(),
+                  // _playbackControlButton(),
+                  Row(children: [_controlButtons(), _playbackControlButton()]),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -53,17 +67,9 @@ class _HomePageState extends State<HomePage> {
     );
     try {
       if (option == AudioSourceOption.Network) {
-        await _player.setAudioSource(
-          AudioSource.uri(
-            Uri.parse(
-              "https://orangefreesounds.com/wp-content/uploads/2025/04/Marimba-solo-melody.mp3",
-            ),
-          ),
-        );
+        await _player.setAudioSource(AudioSource.uri(Uri.parse(audioLink)));
       } else if (option == AudioSourceOption.Asset) {
-        await _player.setAudioSource(
-          AudioSource.asset("assets/audio/Ultrasound.mp3"),
-        );
+        await _player.setAudioSource(AudioSource.asset(audioLocation));
       }
     } catch (e) {
       print("Error loading the audio source: $e");
@@ -174,12 +180,12 @@ class _HomePageState extends State<HomePage> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         MaterialButton(
-          color: Colors.purple,
+          color: Colors.deepOrange,
           child: Text("Network"),
           onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
         ),
         MaterialButton(
-          color: Colors.purple,
+          color: Colors.deepOrange,
           child: Text("Asset"),
           onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
         ),
