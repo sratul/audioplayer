@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 const imageLocation = "assets/images/108C908F-EB67-431D-A26E-BABE0D0C47AA.jpeg";
-const audioLocation = "assets/audio/Ultrasound.mp3";
+const audioLocation = "assets/audio/8-bit-chiptune-music.mp3";
 const audioLink =
     "https://orangefreesounds.com/wp-content/uploads/2025/04/8-bit-chiptune-music.mp3";
 
@@ -25,14 +25,14 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     WidgetsFlutterBinding.ensureInitialized();
-    _setupAudioPlayer(AudioSourceOption.Network);
+    _setupAudioPlayer(AudioSourceOption.Asset);
   }
 
   // BUild function has all the UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Audio Player")),
+      // appBar: AppBar(title: Text("Audio Player")),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -45,10 +45,10 @@ class _HomePageState extends State<HomePage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.max,
                 children: [
-                  _sourceSelect(),
-                  _progressBar(),
-                  // _playbackControlButton(),
-                  Row(children: [_controlButtons(), _playbackControlButton()]),
+                  // _sourceSelect(),
+                  // _progressBar(),
+                  _playbackControlButton(),
+                  // Row(children: [_controlButtons(), _playbackControlButton()]),
                 ],
               ),
             ),
@@ -97,34 +97,56 @@ class _HomePageState extends State<HomePage> {
       stream: _player.playerStateStream,
       builder: (context, snapshot) {
         final processingState = snapshot.data?.processingState;
-        final playing = snapshot.data?.playing;
+        final playing = snapshot.data?.playing ?? false;
+
         if (processingState == ProcessingState.loading ||
             processingState == ProcessingState.buffering) {
           return Container(
             margin: const EdgeInsets.all(8.0),
-            width: 64,
-            height: 64,
-            child: const CircularProgressIndicator(),
-          );
-        } else if (playing != true) {
-          return IconButton(
-            icon: const Icon(Icons.play_arrow_rounded),
-            iconSize: 64,
-            onPressed: _player.play,
-          );
-        } else if (processingState != ProcessingState.completed) {
-          return IconButton(
-            onPressed: _player.pause,
-            icon: const Icon(Icons.pause_rounded),
-            iconSize: 64,
-          );
-        } else {
-          return IconButton(
-            onPressed: () => _player.seek(Duration.zero),
-            icon: const Icon(Icons.replay_rounded),
-            iconSize: 64,
+            width: 100,
+            height: 100,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.orange,
+              shape: BoxShape.circle,
+            ),
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
           );
         }
+        // else
+        IconData icon;
+        VoidCallback? onPressed;
+
+        if (playing != true) {
+          icon = Icons.play_arrow_rounded;
+          onPressed = _player.play;
+        } else if (processingState != ProcessingState.completed) {
+          icon = Icons.pause_rounded;
+          onPressed = _player.pause;
+        } else {
+          icon = Icons.replay_rounded;
+          onPressed = () => _player.seek(Duration.zero);
+        }
+
+        return Center(
+          child: Material(
+            color: Colors.orange,
+            shape: const CircleBorder(),
+            elevation: 4,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: Container(
+                width: 100,
+                height: 100,
+                alignment: Alignment.center,
+                child: Icon(icon, color: Colors.white, size: 60),
+              ),
+            ),
+          ),
+        );
       },
     );
   }
@@ -180,12 +202,12 @@ class _HomePageState extends State<HomePage> {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         MaterialButton(
-          color: Colors.deepOrange,
+          color: Colors.redAccent,
           child: Text("Network"),
           onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
         ),
         MaterialButton(
-          color: Colors.deepOrange,
+          color: Colors.redAccent,
           child: Text("Asset"),
           onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
         ),
