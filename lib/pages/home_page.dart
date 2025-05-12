@@ -19,6 +19,21 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
+class MyColor extends WidgetStateColor {
+  const MyColor() : super(_defaultColor);
+
+  static const int _defaultColor = 0xcafefeed;
+  static const int _pressedColor = 0xdeadbeef;
+
+  @override
+  Color resolve(Set<WidgetState> states) {
+    if (states.contains(WidgetState.pressed)) {
+      return const Color(_pressedColor);
+    }
+    return const Color(_defaultColor);
+  }
+}
+
 class _HomePageState extends State<HomePage> {
   final _player = AudioPlayer();
 
@@ -47,9 +62,16 @@ class _HomePageState extends State<HomePage> {
                 mainAxisSize: MainAxisSize.max,
                 children: [
                   // _sourceSelect(),
-                  // _progressBar(),
+                  Spacer(),
                   _playbackControlButton(),
-                  // Row(children: [_controlButtons(), _playbackControlButton()]),
+                  Spacer(),
+                  _progressBar(),
+                  Row(
+                    children: [
+                      _controlButtons(),
+                      //  _playbackControlButton(),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -87,6 +109,9 @@ class _HomePageState extends State<HomePage> {
       stream: _player.positionStream,
       builder: (context, snapshot) {
         return ProgressBar(
+          baseBarColor: Colors.blueGrey,
+          thumbColor: const Color(0xFFF5F4F4),
+          progressBarColor: Colors.amber,
           progress: snapshot.data ?? Duration.zero,
           buffered: _player.bufferedPosition,
           total: _player.duration ?? Duration.zero,
@@ -161,40 +186,49 @@ class _HomePageState extends State<HomePage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        StreamBuilder(
-          stream: _player.speedStream,
-          builder: (context, snapshot) {
-            return Row(
-              children: [
-                const Icon(Icons.speed),
-                Slider(
-                  min: 1,
-                  max: 3,
-                  value: snapshot.data ?? 1,
-                  divisions: 3,
-                  onChanged: (value) async {
-                    await _player.setSpeed(value);
-                  },
-                ),
-              ],
-            );
-          },
-        ),
+        // StreamBuilder(
+        //   stream: _player.speedStream,
+        //   builder: (context, snapshot) {
+        //     return Row(
+        //       children: [
+        //         const Icon(Icons.speed),
+        //         Slider(
+        //           min: 1,
+        //           max: 3,
+        //           value: snapshot.data ?? 1,
+        //           divisions: 3,
+        //           onChanged: (value) async {
+        //             await _player.setSpeed(value);
+        //           },
+        //         ),
+        //       ],
+        //     );
+        //   },
+        // ),
         StreamBuilder(
           stream: _player.volumeStream,
           builder: (context, snapshot) {
             return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.volume_up),
+                const Icon(Icons.volume_down, color: Colors.white),
+                SizedBox(width: MediaQuery.of(context).size.width / 7),
                 Slider(
-                  min: 0,
-                  max: 3,
+                  padding: EdgeInsets.symmetric(horizontal: 0, vertical: 15),
+                  thumbColor: const Color(0xFFF5F4F4),
+                  activeColor: Colors.amber,
+                  inactiveColor: Colors.blueGrey,
+                  overlayColor: MyColor(),
+                  min: 0.0,
+                  max: 1.0,
                   value: snapshot.data ?? 1,
-                  divisions: 4,
+                  // divisions: 10,
                   onChanged: (value) async {
                     await _player.setVolume(value);
                   },
                 ),
+                SizedBox(width: MediaQuery.of(context).size.width / 7),
+                const Icon(Icons.volume_up, color: Colors.white),
               ],
             );
           },
