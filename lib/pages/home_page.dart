@@ -1,6 +1,7 @@
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 const imageLocation = "assets/images/108C908F-EB67-431D-A26E-BABE0D0C47AA.jpeg";
 const audioLocation = "assets/audio/8-bit-chiptune-music.mp3";
@@ -69,7 +70,12 @@ class _HomePageState extends State<HomePage> {
       if (option == AudioSourceOption.Network) {
         await _player.setAudioSource(AudioSource.uri(Uri.parse(audioLink)));
       } else if (option == AudioSourceOption.Asset) {
-        await _player.setAudioSource(AudioSource.asset(audioLocation));
+        await _player.setAudioSource(
+          AudioSource.asset(
+            audioLocation,
+            tag: MediaItem(id: "1", title: "Free 8 bit song"),
+          ),
+        );
       }
     } catch (e) {
       print("Error loading the audio source: $e");
