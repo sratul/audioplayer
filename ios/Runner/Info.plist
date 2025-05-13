@@ -66,5 +66,9 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Allow access to photo library to pick files</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Allow access to files for picking</string>
 </dict>
 </plist>

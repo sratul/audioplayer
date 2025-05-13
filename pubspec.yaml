@@ -38,6 +38,7 @@ dependencies:
   just_audio_background: ^0.0.1-beta.16
   audio_video_progress_bar: ^2.0.3
   audio_service: ^0.18.18
+  file_picker: ^10.1.9
 
 dev_dependencies:
   flutter_test:

@@ -2,6 +2,7 @@ import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:file_picker/file_picker.dart';
 
 const imageLocation = "assets/images/108C908F-EB67-431D-A26E-BABE0D0C47AA.jpeg";
 // const audioLocation = "assets/audio/Ultrasound.mp3";
@@ -37,6 +38,8 @@ class MyColor extends WidgetStateColor {
 
 class _HomePageState extends State<HomePage> {
   final _player = AudioPlayer();
+  String? _fileName;
+  bool _isPickingFile = false;
 
   @override
   void initState() {
@@ -62,7 +65,7 @@ class _HomePageState extends State<HomePage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.max,
                 children: [
-                  // _sourceSelect(),
+                  _sourceSelect(),
                   Spacer(),
                   _playbackControlButton(),
                   Spacer(),
@@ -80,6 +83,35 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
     );
+  }
+
+  Future<void> _pickAndPlay() async {
+    if (_isPickingFile) return; // prevents re-entry
+
+    _isPickingFile = true;
+
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.audio,
+      );
+      if (result != null && result.files.single.path != null) {
+        String filePath = result.files.single.path!;
+        setState(() {
+          _fileName = result.files.single.name;
+        });
+
+        await _player.setAudioSource(
+          AudioSource.file(
+            filePath,
+            tag: MediaItem(id: "2", title: _fileName!),
+          ),
+        );
+      }
+    } catch (e) {
+      print(e);
+    } finally {
+      _isPickingFile = false;
+    }
   }
 
   Future<void> _setupAudioPlayer(AudioSourceOption option) async {
@@ -187,25 +219,6 @@ class _HomePageState extends State<HomePage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // StreamBuilder(
-        //   stream: _player.speedStream,
-        //   builder: (context, snapshot) {
-        //     return Row(
-        //       children: [
-        //         const Icon(Icons.speed),
-        //         Slider(
-        //           min: 1,
-        //           max: 3,
-        //           value: snapshot.data ?? 1,
-        //           divisions: 3,
-        //           onChanged: (value) async {
-        //             await _player.setSpeed(value);
-        //           },
-        //         ),
-        //       ],
-        //     );
-        //   },
-        // ),
         StreamBuilder(
           stream: _player.volumeStream,
           builder: (context, snapshot) {
@@ -242,15 +255,21 @@ class _HomePageState extends State<HomePage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
+        // // MaterialButton(
+        // //   color: Colors.redAccent,
+        // //   child: Text("Network"),
+        // //   onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
+        // // ),
+        // // MaterialButton(
+        // //   color: Colors.redAccent,
+        // //   child: Text("Asset"),
+        // //   onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
+        // ),
         MaterialButton(
-          color: Colors.redAccent,
-          child: Text("Network"),
-          onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
-        ),
-        MaterialButton(
-          color: Colors.redAccent,
-          child: Text("Asset"),
-          onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
+          color: Colors.amber,
+          child: Text("Select File"),
+
+          onPressed: () => _pickAndPlay(),
         ),
       ],
     );

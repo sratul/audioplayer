@@ -1,0 +1,50 @@
+Target dependency graph (20 targets)
+Target 'Pods-RunnerTests' in project 'Pods'
+➜ Explicit dependency on target 'Pods-Runner' in project 'Pods'
+Target 'Pods-Runner' in project 'Pods'
+➜ Explicit dependency on target 'DKImagePickerController' in project 'Pods'
+➜ Explicit dependency on target 'DKPhotoGallery' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+➜ Explicit dependency on target 'SDWebImage' in project 'Pods'
+➜ Explicit dependency on target 'SwiftyGif' in project 'Pods'
+➜ Explicit dependency on target 'audio_service' in project 'Pods'
+➜ Explicit dependency on target 'audio_session' in project 'Pods'
+➜ Explicit dependency on target 'file_picker' in project 'Pods'
+➜ Explicit dependency on target 'just_audio' in project 'Pods'
+➜ Explicit dependency on target 'path_provider_foundation' in project 'Pods'
+➜ Explicit dependency on target 'sqflite_darwin' in project 'Pods'
+Target 'sqflite_darwin' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+➜ Explicit dependency on target 'sqflite_darwin-sqflite_darwin_privacy' in project 'Pods'
+Target 'sqflite_darwin-sqflite_darwin_privacy' in project 'Pods' (no dependencies)
+Target 'path_provider_foundation' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+➜ Explicit dependency on target 'path_provider_foundation-path_provider_foundation_privacy' in project 'Pods'
+Target 'path_provider_foundation-path_provider_foundation_privacy' in project 'Pods' (no dependencies)
+Target 'just_audio' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+Target 'file_picker' in project 'Pods'
+➜ Explicit dependency on target 'DKImagePickerController' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+➜ Explicit dependency on target 'file_picker-file_picker_ios_privacy' in project 'Pods'
+Target 'file_picker-file_picker_ios_privacy' in project 'Pods' (no dependencies)
+Target 'audio_session' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+Target 'audio_service' in project 'Pods'
+➜ Explicit dependency on target 'Flutter' in project 'Pods'
+Target 'Flutter' in project 'Pods' (no dependencies)
+Target 'DKImagePickerController' in project 'Pods'
+➜ Explicit dependency on target 'DKImagePickerController-DKImagePickerController' in project 'Pods'
+➜ Explicit dependency on target 'DKPhotoGallery' in project 'Pods'
+Target 'DKPhotoGallery' in project 'Pods'
+➜ Explicit dependency on target 'DKPhotoGallery-DKPhotoGallery' in project 'Pods'
+➜ Explicit dependency on target 'SDWebImage' in project 'Pods'
+➜ Explicit dependency on target 'SwiftyGif' in project 'Pods'
+Target 'SwiftyGif' in project 'Pods'
+➜ Explicit dependency on target 'SwiftyGif-SwiftyGif' in project 'Pods'
+Target 'SwiftyGif-SwiftyGif' in project 'Pods' (no dependencies)
+Target 'SDWebImage' in project 'Pods'
+➜ Explicit dependency on target 'SDWebImage-SDWebImage' in project 'Pods'
+Target 'SDWebImage-SDWebImage' in project 'Pods' (no dependencies)
+Target 'DKPhotoGallery-DKPhotoGallery' in project 'Pods' (no dependencies)
+Target 'DKImagePickerController-DKImagePickerController' in project 'Pods' (no dependencies)
