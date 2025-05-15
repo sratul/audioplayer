@@ -38,6 +38,8 @@ class MyColor extends WidgetStateColor {
 class _HomePageState extends State<HomePage> {
   final _player = AudioPlayer();
 
+  LoopMode _loopMode = LoopMode.off;
+
   @override
   void initState() {
     super.initState();
@@ -63,6 +65,7 @@ class _HomePageState extends State<HomePage> {
                 mainAxisSize: MainAxisSize.max,
                 children: [
                   // _sourceSelect(),
+                  _loopButton(),
                   Spacer(),
                   _playbackControlButton(),
                   Spacer(),
@@ -187,25 +190,6 @@ class _HomePageState extends State<HomePage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // StreamBuilder(
-        //   stream: _player.speedStream,
-        //   builder: (context, snapshot) {
-        //     return Row(
-        //       children: [
-        //         const Icon(Icons.speed),
-        //         Slider(
-        //           min: 1,
-        //           max: 3,
-        //           value: snapshot.data ?? 1,
-        //           divisions: 3,
-        //           onChanged: (value) async {
-        //             await _player.setSpeed(value);
-        //           },
-        //         ),
-        //       ],
-        //     );
-        //   },
-        // ),
         StreamBuilder(
           stream: _player.volumeStream,
           builder: (context, snapshot) {
@@ -238,21 +222,72 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _sourceSelect() {
+  Widget _loopButton() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        MaterialButton(
-          color: Colors.redAccent,
-          child: Text("Network"),
-          onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
-        ),
-        MaterialButton(
-          color: Colors.redAccent,
-          child: Text("Asset"),
-          onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
+        IconButton(
+          onPressed: _toggleLoopMode,
+          icon: Icon(_getLoopIcon()),
+          iconSize: 60,
+          color: _getLoopIconColor(),
         ),
       ],
     );
   }
+
+  void _toggleLoopMode() {
+    setState(() {
+      switch (_loopMode) {
+        case LoopMode.off:
+          _loopMode = LoopMode.one;
+          break;
+        case LoopMode.one:
+          _loopMode = LoopMode.all;
+          break;
+        case LoopMode.all:
+          _loopMode = LoopMode.off;
+          break;
+      }
+      _player.setLoopMode(_loopMode);
+    });
+  }
+
+  IconData _getLoopIcon() {
+    switch (_loopMode) {
+      case LoopMode.one:
+        return Icons.repeat_one;
+      case LoopMode.all:
+        return Icons.repeat;
+      case LoopMode.off:
+      default:
+        return Icons.repeat;
+    }
+  }
+
+  Color _getLoopIconColor() {
+    switch (_loopMode) {
+      case LoopMode.off:
+        return Colors.grey;
+      default:
+        return Colors.blue;
+    }
+  }
+
+  // // Widget _sourceSelect() {
+  // //   return Row(
+  // //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  // //     children: [
+  // //       MaterialButton(
+  // //         color: Colors.redAccent,
+  // //         child: Text("Network"),
+  // //         onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
+  // //       ),
+  // //       MaterialButton(
+  // //         color: Colors.redAccent,
+  // //         child: Text("Asset"),
+  // //         onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
+  // //       ),
+  // //     ],
+  // //   );
+  // }
 }
