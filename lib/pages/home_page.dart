@@ -67,6 +67,7 @@ class _HomePageState extends State<HomePage> {
                   Spacer(),
                   _progressBar(),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _controlButtons(),
                       //  _playbackControlButton(),
@@ -98,6 +99,7 @@ class _HomePageState extends State<HomePage> {
             tag: MediaItem(id: "1", title: "Free 8 bit song"),
           ),
         );
+        await _player.setSpeed(1.0);
       }
     } catch (e) {
       print("Error loading the audio source: $e");
@@ -182,53 +184,71 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  final ButtonStyle outlineButtonStyle = OutlinedButton.styleFrom(
+    backgroundColor: Colors.amber,
+    foregroundColor: Colors.black87,
+    minimumSize: Size(88, 36),
+    padding: EdgeInsets.symmetric(horizontal: 16),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(20)),
+    ),
+  );
+
   Widget _controlButtons() {
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // StreamBuilder(
-        //   stream: _player.speedStream,
-        //   builder: (context, snapshot) {
-        //     return Row(
-        //       children: [
-        //         const Icon(Icons.speed),
-        //         Slider(
-        //           min: 1,
-        //           max: 3,
-        //           value: snapshot.data ?? 1,
-        //           divisions: 3,
-        //           onChanged: (value) async {
-        //             await _player.setSpeed(value);
-        //           },
-        //         ),
-        //       ],
-        //     );
-        //   },
-        // ),
-        StreamBuilder(
+        StreamBuilder<LoopMode>(
+          stream: _player.loopModeStream,
+          builder: (context, snapshot) {
+            final loopMode = snapshot.data ?? LoopMode.off;
+
+            IconData icon =
+                loopMode == LoopMode.one ? Icons.repeat_one : Icons.repeat;
+
+            return OutlinedButton(
+              style: outlineButtonStyle,
+              onPressed: () async {
+                final newMode =
+                    loopMode == LoopMode.one ? LoopMode.off : LoopMode.one;
+                await _player.setLoopMode(newMode);
+              },
+              child: Icon(icon, color: Colors.white, size: 60),
+            );
+          },
+        ),
+        StreamBuilder<double>(
           stream: _player.volumeStream,
           builder: (context, snapshot) {
             return Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.volume_down, color: Colors.white),
-                SizedBox(width: MediaQuery.of(context).size.width / 7),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: const Icon(Icons.volume_down, color: Colors.white),
+                ),
+                // SizedBox(width: MediaQuery.of(context).size.width / 7),
                 Slider(
-                  padding: EdgeInsets.symmetric(horizontal: 0, vertical: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
                   thumbColor: const Color(0xFFF5F4F4),
                   activeColor: Colors.amber,
                   inactiveColor: Colors.blueGrey,
-                  overlayColor: MyColor(),
+                  overlayColor: MaterialStateProperty.all(
+                    Colors.white.withOpacity(0.2),
+                  ),
                   min: 0.0,
                   max: 1.0,
                   value: snapshot.data ?? 1,
-                  // divisions: 10,
                   onChanged: (value) async {
                     await _player.setVolume(value);
                   },
                 ),
-                SizedBox(width: MediaQuery.of(context).size.width / 7),
-                const Icon(Icons.volume_up, color: Colors.white),
+                // SizedBox(width: MediaQuery.of(context).size.width / 7),
+                Padding(
+                  padding: const EdgeInsets.all(18.0),
+                  child: const Icon(Icons.volume_up, color: Colors.white),
+                ),
               ],
             );
           },
@@ -237,21 +257,21 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _sourceSelect() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        MaterialButton(
-          color: Colors.redAccent,
-          child: Text("Network"),
-          onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
-        ),
-        MaterialButton(
-          color: Colors.redAccent,
-          child: Text("Asset"),
-          onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
-        ),
-      ],
-    );
-  }
+  // Widget _sourceSelect() {
+  //   return Row(
+  //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  //     children: [
+  //       MaterialButton(
+  //         color: Colors.redAccent,
+  //         child: Text("Network"),
+  //         onPressed: () => _setupAudioPlayer(AudioSourceOption.Network),
+  //       ),
+  //       MaterialButton(
+  //         color: Colors.redAccent,
+  //         child: Text("Asset"),
+  //         onPressed: () => _setupAudioPlayer(AudioSourceOption.Asset),
+  //       ),
+  //     ],
+  //   );
+  // }
 }
